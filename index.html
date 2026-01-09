@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Roblox School Games - Gradebook + Attendance + Drills</title>
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#111a2e; --panel2:#0f1730; --text:#e8eefc; --muted:#a9b6d6;
+      --border:rgba(255,255,255,.10); --accent:#5aa7ff; --good:#35d07f; --warn:#ffcc66; --bad:#ff5c7a;
+      --shadow: 0 12px 30px rgba(0,0,0,.35);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:var(--sans); color:var(--text); background: radial-gradient(1100px 700px at 20% 0%, #14224b 0%, var(--bg) 50%), var(--bg);
+    }
+    a{color:var(--accent); text-decoration:none}
+    .wrap{max-width:1200px; margin:0 auto; padding:18px}
+    .topbar{
+      display:flex; gap:12px; align-items:center; justify-content:space-between;
+      background: rgba(17,26,46,.85); border:1px solid var(--border); border-radius:var(--radius);
+      padding:12px 14px; box-shadow: var(--shadow); backdrop-filter: blur(8px);
+      position: sticky; top: 10px; z-index: 50;
+    }
+    .brand{display:flex; gap:10px; align-items:center}
+    .logo{
+      width:34px; height:34px; border-radius:10px; background: linear-gradient(135deg,#5aa7ff,#8b5cff);
+      display:grid; place-items:center; font-weight:800;
+    }
+    .brand h1{font-size:14px; margin:0}
+    .brand .sub{font-size:12px; color:var(--muted); margin-top:2px}
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap}
+    .pill{
+      font-size:12px; color:var(--muted); border:1px solid var(--border); padding:6px 10px; border-radius:999px;
+      background: rgba(255,255,255,.04);
+    }
+    .btn{
+      border:1px solid var(--border); background: rgba(255,255,255,.06); color:var(--text);
+      padding:9px 12px; border-radius:12px; cursor:pointer;
+    }
+    .btn:hover{background: rgba(255,255,255,.10)}
+    .btn.primary{background: rgba(90,167,255,.18); border-color: rgba(90,167,255,.45)}
+    .btn.primary:hover{background: rgba(90,167,255,.26)}
+    .btn.danger{background: rgba(255,92,122,.16); border-color: rgba(255,92,122,.45)}
+    .btn.danger:hover{background: rgba(255,92,122,.22)}
+    .btn.good{background: rgba(53,208,127,.14); border-color: rgba(53,208,127,.45)}
+    .btn.good:hover{background: rgba(53,208,127,.22)}
+    .btn.small{padding:6px 10px; border-radius:10px; font-size:12px}
+    .btn:disabled{opacity:.55; cursor:not-allowed}
+    .grid{
+      display:grid; grid-template-columns: 280px 1fr; gap:14px; margin-top:14px;
+    }
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background: rgba(17,26,46,.72);
+      border:1px solid var(--border); border-radius:var(--radius);
+      box-shadow: var(--shadow); padding:14px;
+    }
+    .card h2{margin:0 0 10px; font-size:14px; color:var(--text)}
+    .muted{color:var(--muted)}
+    .nav{
+      display:flex; flex-direction:column; gap:8px;
+    }
+    .nav button{
+      text-align:left; width:100%; padding:10px 12px; border-radius:12px;
+      border:1px solid var(--border); background: rgba(255,255,255,.05); color:var(--text); cursor:pointer;
+      display:flex; align-items:center; justify-content:space-between; gap:8px;
+    }
+    .nav button.active{background: rgba(90,167,255,.18); border-color: rgba(90,167,255,.45)}
+    .badge{
+      font-size:11px; padding:2px 8px; border-radius:999px;
+      border:1px solid var(--border); color:var(--muted); background: rgba(255,255,255,.04)
+    }
+    .kpi{display:grid; grid-template-columns: repeat(3,1fr); gap:10px}
+    @media(max-width:980px){.kpi{grid-template-columns:1fr}}
+    .kpi .box{padding:12px; border-radius:14px; border:1px solid var(--border); background: rgba(255,255,255,.04)}
+    .kpi .num{font-size:18px; font-weight:800}
+    .kpi .label{font-size:12px; color:var(--muted)}
+    .split{display:grid; grid-template-columns: 1.3fr .7fr; gap:12px}
+    @media(max-width:980px){.split{grid-template-columns:1fr}}
+    .field{display:flex; flex-direction:column; gap:6px; margin:10px 0}
+    label{font-size:12px; color:var(--muted)}
+    input, select, textarea{
+      font: inherit; color: var(--text);
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--border);
+      padding:10px 10px;
+      border-radius:12px;
+      outline:none;
+    }
+    textarea{min-height:90px; resize:vertical}
+    table{width:100%; border-collapse:separate; border-spacing:0}
+    th, td{
+      border-bottom: 1px solid var(--border);
+      padding:10px 8px; text-align:left; font-size:13px; vertical-align:top;
+    }
+    th{color:var(--muted); font-weight:600; font-size:12px}
+    tr:hover td{background: rgba(255,255,255,.03)}
+    .tag{display:inline-flex; align-items:center; gap:6px; font-size:12px; padding:4px 10px; border-radius:999px; border:1px solid var(--border)}
+    .tag.good{border-color: rgba(53,208,127,.6); background: rgba(53,208,127,.10)}
+    .tag.warn{border-color: rgba(255,204,102,.6); background: rgba(255,204,102,.08)}
+    .tag.bad{border-color: rgba(255,92,122,.6); background: rgba(255,92,122,.08)}
+    .tag.neutral{border-color: rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: var(--muted)}
+    .hr{height:1px; background: var(--border); margin:12px 0}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+    @media(max-width:980px){.two{grid-template-columns:1fr}}
+    .right{display:flex; gap:8px; align-items:center; justify-content:flex-end; flex-wrap:wrap}
+    .notice{
+      padding:10px 12px; border-radius:14px; border:1px solid var(--border);
+      background: rgba(255,255,255,.04); color: var(--muted); font-size:13px;
+    }
+    .alertbar{
+      display:none;
+      position: sticky;
+      top: 74px;
+      z-index: 60;
+      margin-top: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,92,122,.55);
+      background: rgba(255,92,122,.12);
+      box-shadow: var(--shadow);
+      padding: 12px 14px;
+    }
+    .alertbar.show{display:block}
+    .alertbar h3{margin:0 0 6px; font-size:14px}
+    .alertbar .meta{display:flex; gap:10px; flex-wrap:wrap; color: var(--muted); font-size:12px}
+    .print-area{background:#fff; color:#000; padding:20px; border-radius:12px}
+    .print-area h2{color:#000}
+    .print-area table{border-collapse:collapse}
+    .print-area th, .print-area td{border:1px solid #ddd; color:#000}
+    .tiny{font-size:12px}
+    .mono{font-family:var(--mono)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">RS</div>
+        <div>
+          <h1>Roblox School Games — Gradebook + Attendance + Report Cards + Drills</h1>
+          <div class="sub">Single-file app (GitHub Pages-ready). Saves locally + export/import JSON.</div>
+        </div>
+      </div>
+      <div class="row">
+        <span class="pill" id="pillRole">Role: —</span>
+        <span class="pill" id="pillUser">User: —</span>
+        <button class="btn small" id="btnHelp">Help</button>
+        <button class="btn small" id="btnLock">Lock / Switch User</button>
+      </div>
+    </div>
+
+    <div class="alertbar" id="alertBar">
+      <div class="row" style="justify-content:space-between; align-items:flex-start">
+        <div>
+          <h3 id="alertTitle">DRILL ACTIVE</h3>
+          <div class="meta" id="alertMeta"></div>
+        </div>
+        <div class="right">
+          <button class="btn small" id="btnAcknowledge">Acknowledge</button>
+          <button class="btn small danger" id="btnAllClear">All Clear (Teacher/Admin)</button>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div id="alertSteps"></div>
+      <div class="tiny muted" style="margin-top:8px">
+        Note: With a single-file GitHub Pages site, alerts can only reach staff who currently have the page open (it updates instantly across open tabs/devices via the same site using localStorage/BroadcastChannel). For true push alerts to closed devices, you’d add a backend later (Firebase/Supabase).
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Navigation</h2>
+        <div class="nav" id="nav"></div>
+        <div class="hr"></div>
+        <h2>Quick Stats</h2>
+        <div class="kpi">
+          <div class="box">
+            <div class="num" id="kpiStudents">0</div>
+            <div class="label">Students</div>
+          </div>
+          <div class="box">
+            <div class="num" id="kpiAssignments">0</div>
+            <div class="label">Assignments</div>
+          </div>
+          <div class="box">
+            <div class="num" id="kpiMissing">0</div>
+            <div class="label">Missing (current period)</div>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="notice tiny">
+          <div><b>Saving:</b> automatic to your browser.</div>
+          <div><b>Backup:</b> use <span class="mono">Saving</span> → Export JSON.</div>
+        </div>
+      </div>
+
+      <div class="card" id="main"></div>
+    </div>
+  </div>
+
+  <template id="tplHelp">
+    <h2>Help</h2>
+    <div class="notice">
+      <div><b>Teacher/Admin:</b> manage students, assignments, gradebook, attendance, report cards, and drills.</div>
+      <div><b>Student:</b> view grades, assignments, and teacher comments. Customize login name + PIN.</div>
+    </div>
+    <div class="hr"></div>
+    <ul class="tiny">
+      <li><b>Report cards:</b> set a grading period, add narrative comments, then print/export via browser print.</li>
+      <li><b>Statuses:</b> each assignment per student can be <b>On time</b>, <b>Late</b>, <b>Missing</b>, or <b>Excused</b>.</li>
+      <li><b>Comments:</b> add comments under students and under assignment submissions.</li>
+      <li><b>Drills:</b> teacher/admin can start a drill; all open sessions on the same site will show the alert bar instantly.</li>
+      <li><b>Import/Export:</b> Saving → Export JSON to move data between devices.</li>
+    </ul>
+  </template>
+
+  <script>
+  (() => {
+    // ---------- Utilities ----------
+    const $ = (sel, root=document) => root.querySelector(sel);
+    const $$ = (sel, root=document) => Array.from(root.querySelectorAll(sel));
+    const nowISO = () => new Date().toISOString();
+    const fmtDT = (iso) => {
+      try { return new Date(iso).toLocaleString(); } catch { return iso; }
+    };
+    const uid = () => Math.random().toString(36).slice(2, 10) + "-" + Date.now().toString(36);
+    const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+    const safeNum = (v, d=0) => Number.isFinite(+v) ? +v : d;
+
+    // Simple (not cryptographic) hash for local PIN gating
+    const hash = (s) => {
+      let h=2166136261;
+      for (let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h>>>0).toString(16);
+    };
+
+    // ---------- Persistence ----------
+    const STORAGE_KEY = "rs_gradebook_v1";
+    const SESSION_KEY = "rs_session_v1"; // active user
+    const DRILL_KEY = "rs_drill_state_v1";
+
+    const broadcast = ("BroadcastChannel" in window) ? new BroadcastChannel("rs_gradebook_channel") : null;
+
+    function loadState(){
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKPIs();
+      // notify other tabs
+      if (broadcast) broadcast.postMessage({type:"STATE_SAVED", at: nowISO()});
+    }
+
+    function loadSession(){
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function saveSession(sess){
+      localStorage.setItem(SESSION_KEY, JSON.stringify(sess));
+      if (broadcast) broadcast.postMessage({type:"SESSION", at: nowISO()});
+    }
+    function clearSession(){
+      localStorage.removeItem(SESSION_KEY);
+      if (broadcast) broadcast.postMessage({type:"SESSION_CLEARED", at: nowISO()});
+    }
+
+    function loadDrill(){
+      const raw = localStorage.getItem(DRILL_KEY);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch { return null; }
+    }
+    function saveDrill(drill){
+      if (drill) localStorage.setItem(DRILL_KEY, JSON.stringify(drill));
+      else localStorage.removeItem(DRILL_KEY);
+      if (broadcast) broadcast.postMessage({type:"DRILL", at: nowISO()});
+      renderDrillAlert();
+    }
+
+    // ---------- Default data ----------
+    function defaultState(){
+      return {
+        meta: { createdAt: nowISO(), updatedAt: nowISO(), schoolName: "Roblox School Games", staffCode: "" },
+        settings: {
+          gradingPeriods: ["Q1","Q2","Q3","Q4"],
+          currentPeriod: "Q1",
+          letterScale: [
+            {letter:"A", min:90},
+            {letter:"B", min:80},
+            {letter:"C", min:70},
+            {letter:"D", min:60},
+            {letter:"F", min:0},
+          ],
+          categories: [
+            {id: uid(), name:"Homework", weight: 20},
+            {id: uid(), name:"Quizzes",  weight: 30},
+            {id: uid(), name:"Projects", weight: 50},
+          ],
+          latePolicy: { enabled: false, percentPenalty: 10 }, // optional
+        },
+        users: {
+          // staff accounts
+          staff: [
+            { id: "admin", displayName: "Admin", role: "admin", pinHash: "" },
+            { id: "teacher", displayName: "Teacher", role: "teacher", pinHash: "" },
+          ],
+          // student accounts map to studentId
+          studentAccounts: [
+            // { studentId, username, pinHash, theme }
+          ]
+        },
+        students: [
+          // {id, firstName,lastName, displayName, externalId, notes, comments:[{id,at,by,text}], createdAt}
+        ],
+        assignments: [
+          // {id,title,categoryId,points, dueDateISO, period, createdAt, description}
+        ],
+        submissions: [
+          // {assignmentId, studentId, score, status, comments:[{id,at,by,text}]}
+        ],
+        attendance: [
+          // {dateISO, period, studentId, status, note, by, at}
+        ],
+        reportCards: [
+          // {period, studentId, teacherComment, workHabits, behavior, createdAt, by}
+        ],
+        drills: {
+          presets: [
+            { id: uid(), name:"Fire Drill", type:"FIRE", steps:[
+              "Take attendance roster and emergency bag.",
+              "Line up students quietly at the designated exit.",
+              "Close the classroom door.",
+              "Proceed to the assembly area.",
+              "Take attendance and report any missing/unaccounted students."
+            ]},
+            { id: uid(), name:"Lockdown Drill", type:"LOCKDOWN", steps:[
+              "Lock classroom door and turn off lights.",
+              "Move students out of line of sight.",
+              "Maintain silence; do not open the door.",
+              "Await instructions / all-clear."
+            ]},
+            { id: uid(), name:"Shelter-in-Place", type:"SHELTER", steps:[
+              "Close doors/windows; reduce ventilation if instructed.",
+              "Move students to the designated safe area.",
+              "Take attendance.",
+              "Await further instructions / all-clear."
+            ]},
+            { id: uid(), name:"Severe Weather Drill", type:"WEATHER", steps:[
+              "Move to interior safe location away from windows.",
+              "Ensure students are seated and calm.",
+              "Take attendance.",
+              "Await all-clear."
+            ]},
+          ],
+          logs: [
+            // {id, presetId, name, type, startedAt, endedAt, startedBy, acknowledgements:[{userId,at}], notes, issues, accountability:{unaccounted:[]}}
+          ]
+        }
+      };
+    }
+
+    // ---------- App state ----------
+    let state = loadState() || defaultState();
+    let session = loadSession(); // {role, userId, displayName, studentId?}
+    let view = "Login";
+
+    // ---------- Navigation ----------
+    const NAV_ITEMS = [
+      { id:"Login", label:"Login", roles:["none","student","teacher","admin"] },
+      { id:"Dashboard", label:"Dashboard", roles:["teacher","admin"] },
+      { id:"Students", label:"Students", roles:["teacher","admin"] },
+      { id:"Assignments", label:"Assignments", roles:["teacher","admin"] },
+      { id:"Gradebook", label:"Gradebook", roles:["teacher","admin"] },
+      { id:"Attendance", label:"Attendance", roles:["teacher","admin"] },
+      { id:"Report Cards", label:"Report Cards", roles:["teacher","admin"] },
+      { id:"Drills", label:"Drills", roles:["teacher","admin"] },
+      { id:"Student Portal", label:"Student Portal", roles:["student","teacher","admin"] },
+      { id:"Saving", label:"Saving", roles:["student","teacher","admin"] },
+      { id:"Settings", label:"Settings", roles:["teacher","admin"] },
+    ];
+
+    function role(){
+      return session?.role || "none";
+    }
+    function canSee(item){
+      const r = role();
+      return item.roles.includes(r) || (r==="none" && item.roles.includes("none"));
+    }
+
+    function renderNav(){
+      const nav = $("#nav");
+      nav.innerHTML = "";
+      for (const item of NAV_ITEMS){
+        if (!canSee(item)) continue;
+        const btn = document.createElement("button");
+        const active = (view === item.id);
+        btn.className = active ? "active" : "";
+        btn.innerHTML = `<span>${item.label}</span><span class="badge">${state.settings.currentPeriod}</span>`;
+        btn.addEventListener("click", () => { view = item.id; render(); });
+        nav.appendChild(btn);
+      }
+    }
+
+    function setPills(){
+      $("#pillRole").textContent = `Role: ${role()}`;
+      $("#pillUser").textContent = `User: ${session?.displayName || "—"}`;
+    }
+
+    // ---------- KPIs ----------
+    function updateKPIs(){
+      $("#kpiStudents").textContent = state.students.length;
+      $("#kpiAssignments").textContent = state.assignments.length;
+      const period = state.settings.currentPeriod;
+      let missing = 0;
+      for (const s of state.submissions){
+        const a = state.assignments.find(x=>x.id===s.assignmentId);
+        if (!a || a.period !== period) continue;
+        if (s.status === "Missing") missing++;
+      }
+      $("#kpiMissing").textContent = missing;
+    }
+
+    // ---------- Drill Alert (staff-wide within open sessions) ----------
+    function renderDrillAlert(){
+      const drill = loadDrill(); // {active, presetId, startedAt, startedBy, name, steps, notes?}
+      const bar = $("#alertBar");
+      if (!drill || !drill.active){
+        bar.classList.remove("show");
+        return;
+      }
+      bar.classList.add("show");
+      $("#alertTitle").textContent = `${drill.name.toUpperCase()} — DRILL ACTIVE`;
+      const meta = $("#alertMeta");
+      meta.innerHTML = `
+        <span class="tag bad">ACTIVE</span>
+        <span class="tag neutral">Started: ${fmtDT(drill.startedAt)}</span>
+        <span class="tag neutral">By: ${drill.startedBy || "—"}</span>
+      `;
+      const steps = $("#alertSteps");
+      steps.innerHTML = `
+        <div class="two">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Checklist</h2>
+            <ol class="tiny" style="margin:0; padding-left:18px">
+              ${(drill.steps||[]).map(x=>`<li style="margin:6px 0">${escapeHtml(x)}</li>`).join("")}
+            </ol>
+          </div>
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Notes</h2>
+            <div class="tiny muted">${escapeHtml(drill.notes || "—")}</div>
+            <div class="hr"></div>
+            <div class="tiny muted">
+              <b>Acknowledge</b> is local-only unless you later add a backend.
+            </div>
+          </div>
+        </div>
+      `;
+
+      $("#btnAllClear").disabled = !(role()==="teacher" || role()==="admin");
+    }
+
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ---------- Views ----------
+    function render(){
+      state.meta.updatedAt = nowISO();
+      renderNav();
+      setPills();
+      updateKPIs();
+      renderDrillAlert();
+
+      const main = $("#main");
+      main.innerHTML = "";
+      if (!session && view !== "Login") view = "Login";
+
+      const r = role();
+      if (view === "Login") return renderLogin(main);
+      if (view === "Dashboard") return renderDashboard(main);
+      if (view === "Students") return renderStudents(main);
+      if (view === "Assignments") return renderAssignments(main);
+      if (view === "Gradebook") return renderGradebook(main);
+      if (view === "Attendance") return renderAttendance(main);
+      if (view === "Report Cards") return renderReportCards(main);
+      if (view === "Drills") return renderDrills(main);
+      if (view === "Student Portal") return renderStudentPortal(main);
+      if (view === "Saving") return renderSaving(main);
+      if (view === "Settings") return renderSettings(main);
+
+      main.innerHTML = `<h2>Not found</h2>`;
+    }
+
+    // ---------- Login ----------
+    function renderLogin(main){
+      main.innerHTML = `
+        <h2>Login</h2>
+        <div class="split">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Staff Login</h2>
+            <div class="field">
+              <label>Choose staff account</label>
+              <select id="staffSelect"></select>
+            </div>
+            <div class="field">
+              <label>PIN (optional; if set)</label>
+              <input id="staffPin" type="password" placeholder="Enter PIN if required" />
+            </div>
+            <div class="right">
+              <button class="btn primary" id="btnStaffLogin">Login as Staff</button>
+            </div>
+            <div class="tiny muted" style="margin-top:10px">
+              Tip: Set staff PINs in <b>Settings</b>.
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Student Login</h2>
+            <div class="field">
+              <label>Student</label>
+              <select id="studentSelect"></select>
+            </div>
+            <div class="field">
+              <label>Portal username (customizable)</label>
+              <input id="studentUsername" placeholder="e.g., DrewP" />
+            </div>
+            <div class="field">
+              <label>PIN (optional)</label>
+              <input id="studentPin" type="password" placeholder="Set or enter PIN" />
+            </div>
+            <div class="right">
+              <button class="btn good" id="btnStudentLogin">Enter Student Portal</button>
+            </div>
+            <div class="tiny muted" style="margin-top:10px">
+              Student PIN is stored locally on this device. Use <b>Saving</b> export/import to move it.
+            </div>
+          </div>
+        </div>
+      `;
+
+      const staffSel = $("#staffSelect");
+      for (const u of state.users.staff){
+        const opt = document.createElement("option");
+        opt.value = u.id;
+        opt.textContent = `${u.displayName} (${u.role})`;
+        staffSel.appendChild(opt);
+      }
+
+      const stuSel = $("#studentSelect");
+      for (const s of state.students){
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = `${s.displayName || (s.firstName+" "+s.lastName)}`;
+        stuSel.appendChild(opt);
+      }
+
+      // prefill username if account exists
+      const syncStudentFields = () => {
+        const studentId = stuSel.value;
+        const acc = state.users.studentAccounts.find(a=>a.studentId===studentId);
+        $("#studentUsername").value = acc?.username || "";
+        $("#studentPin").value = "";
+      };
+      stuSel.addEventListener("change", syncStudentFields);
+      syncStudentFields();
+
+      $("#btnStaffLogin").addEventListener("click", () => {
+        const id = staffSel.value;
+        const pin = $("#staffPin").value || "";
+        const u = state.users.staff.find(x=>x.id===id);
+        if (!u) return alert("Staff account not found.");
+        if (u.pinHash && hash(pin) !== u.pinHash) return alert("Invalid PIN.");
+        session = { role:u.role, userId:u.id, displayName:u.displayName };
+        saveSession(session);
+        view = (u.role==="admin" || u.role==="teacher") ? "Dashboard" : "Student Portal";
+        render();
+      });
+
+      $("#btnStudentLogin").addEventListener("click", () => {
+        const studentId = stuSel.value;
+        const student = state.students.find(s=>s.id===studentId);
+        if (!student) return alert("Student not found.");
+
+        const username = ($("#studentUsername").value || "").trim();
+        const pin = $("#studentPin").value || "";
+
+        // create/update student portal profile
+        let acc = state.users.studentAccounts.find(a=>a.studentId===studentId);
+        if (!acc){
+          acc = { studentId, username: username || (student.displayName || student.firstName), pinHash: "", theme:"default" };
+          state.users.studentAccounts.push(acc);
+        } else {
+          if (username) acc.username = username;
+        }
+
+        // If a PIN exists, require it. If none exists and user entered one, set it.
+        if (acc.pinHash){
+          if (!pin) return alert("PIN required for this student on this device.");
+          if (hash(pin) !== acc.pinHash) return alert("Invalid PIN.");
+        } else {
+          if (pin) acc.pinHash = hash(pin);
+        }
+
+        saveState();
+        session = { role:"student", userId:"student:"+studentId, displayName: acc.username || student.displayName || student.firstName, studentId };
+        saveSession(session);
+        view = "Student Portal";
+        render();
+      });
+    }
+
+    // ---------- Dashboard ----------
+    function renderDashboard(main){
+      main.innerHTML = `
+        <h2>Dashboard</h2>
+        <div class="two">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Current Period</h2>
+            <div class="row" style="justify-content:space-between">
+              <div class="muted tiny">Active grading period affects gradebook totals, missing counts, and report cards.</div>
+              <div class="right">
+                <select id="periodSelect"></select>
+                <button class="btn small primary" id="btnSetPeriod">Set</button>
+              </div>
+            </div>
+          </div>
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Quick Actions</h2>
+            <div class="row">
+              <button class="btn small primary" id="goStudents">Add Students</button>
+              <button class="btn small primary" id="goAssignments">Create Assignment</button>
+              <button class="btn small good" id="goAttendance">Take Attendance</button>
+              <button class="btn small danger" id="goDrills">Start Drill</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hr"></div>
+
+        <div class="two">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Missing Work (Current Period)</h2>
+            <div id="missingList" class="tiny"></div>
+          </div>
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Recent Activity</h2>
+            <div class="tiny muted">
+              Updated: <span class="mono">${escapeHtml(fmtDT(state.meta.updatedAt))}</span><br/>
+              Students: <span class="mono">${state.students.length}</span><br/>
+              Assignments: <span class="mono">${state.assignments.length}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ps = $("#periodSelect");
+      for (const p of state.settings.gradingPeriods){
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = p;
+        if (p===state.settings.currentPeriod) opt.selected = true;
+        ps.appendChild(opt);
+      }
+      $("#btnSetPeriod").addEventListener("click", () => {
+        state.settings.currentPeriod = ps.value;
+        saveState();
+        render();
+      });
+
+      $("#goStudents").addEventListener("click", ()=>{ view="Students"; render(); });
+      $("#goAssignments").addEventListener("click", ()=>{ view="Assignments"; render(); });
+      $("#goAttendance").addEventListener("click", ()=>{ view="Attendance"; render(); });
+      $("#goDrills").addEventListener("click", ()=>{ view="Drills"; render(); });
+
+      // missing list
+      const period = state.settings.currentPeriod;
+      const missing = [];
+      for (const sub of state.submissions){
+        const a = state.assignments.find(x=>x.id===sub.assignmentId);
+        if (!a || a.period !== period) continue;
+        if (sub.status !== "Missing") continue;
+        const stu = state.students.find(x=>x.id===sub.studentId);
+        if (!stu) continue;
+        missing.push({a, stu});
+      }
+      const list = $("#missingList");
+      if (!missing.length){
+        list.innerHTML = `<span class="muted">No missing items.</span>`;
+      } else {
+        list.innerHTML = `<ul style="margin:0; padding-left:18px">
+          ${missing.slice(0,20).map(m=>`<li>${escapeHtml(m.stu.displayName || (m.stu.firstName+" "+m.stu.lastName))} — <span class="mono">${escapeHtml(m.a.title)}</span></li>`).join("")}
+        </ul>
+        <div class="muted tiny" style="margin-top:8px">${missing.length>20 ? "Showing first 20…" : ""}</div>`;
+      }
+    }
+
+    // ---------- Students ----------
+    function renderStudents(main){
+      main.innerHTML = `
+        <h2>Students</h2>
+        <div class="split">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Add Student</h2>
+            <div class="two">
+              <div class="field"><label>First name</label><input id="fn" /></div>
+              <div class="field"><label>Last name</label><input id="ln" /></div>
+            </div>
+            <div class="two">
+              <div class="field"><label>Display name (optional)</label><input id="dn" placeholder="Nickname shown in portal" /></div>
+              <div class="field"><label>Student ID (optional)</label><input id="sid" placeholder="External ID" /></div>
+            </div>
+            <div class="field"><label>Notes (private)</label><textarea id="snotes" placeholder="Medical notes, accommodations, etc."></textarea></div>
+            <div class="right">
+              <button class="btn primary" id="btnAddStudent">Add</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Student List</h2>
+            <div class="field"><label>Search</label><input id="search" placeholder="Type a name..." /></div>
+            <div id="studentTable"></div>
+          </div>
+        </div>
+      `;
+
+      const draw = () => {
+        const q = ($("#search").value||"").toLowerCase().trim();
+        const rows = state.students
+          .filter(s => (s.displayName || (s.firstName+" "+s.lastName)).toLowerCase().includes(q))
+          .map(s => {
+            const name = s.displayName || (s.firstName+" "+s.lastName);
+            const commentCount = (s.comments||[]).length;
+            return `
+              <tr>
+                <td><b>${escapeHtml(name)}</b><div class="tiny muted">${escapeHtml(s.externalId||"")}</div></td>
+                <td class="tiny">${escapeHtml((s.notes||"").slice(0,60))}${(s.notes||"").length>60?"…":""}</td>
+                <td><span class="badge">${commentCount} comments</span></td>
+                <td class="right">
+                  <button class="btn small" data-act="comment" data-id="${s.id}">Comment</button>
+                  <button class="btn small" data-act="edit" data-id="${s.id}">Edit</button>
+                  <button class="btn small danger" data-act="del" data-id="${s.id}">Delete</button>
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+        $("#studentTable").innerHTML = `
+          <table>
+            <thead><tr><th>Name</th><th>Notes</th><th>Comments</th><th></th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="4" class="muted">No students yet.</td></tr>`}</tbody>
+          </table>
+        `;
+
+        // actions
+        $$("#studentTable button").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const act = btn.dataset.act;
+            if (act==="del"){
+              if (!confirm("Delete student and all related submissions/attendance/report card entries?")) return;
+              state.students = state.students.filter(x=>x.id!==id);
+              state.submissions = state.submissions.filter(x=>x.studentId!==id);
+              state.attendance = state.attendance.filter(x=>x.studentId!==id);
+              state.reportCards = state.reportCards.filter(x=>x.studentId!==id);
+              state.users.studentAccounts = state.users.studentAccounts.filter(x=>x.studentId!==id);
+              saveState(); draw(); return;
+            }
+            if (act==="edit"){
+              const s = state.students.find(x=>x.id===id);
+              if (!s) return;
+              const name = prompt("Display name (blank to keep):", s.displayName||"");
+              if (name !== null) s.displayName = name.trim();
+              saveState(); draw(); return;
+            }
+            if (act==="comment"){
+              const s = state.students.find(x=>x.id===id);
+              if (!s) return;
+              const text = prompt("Add student comment (private):");
+              if (!text) return;
+              s.comments = s.comments || [];
+              s.comments.push({id: uid(), at: nowISO(), by: session.displayName, text});
+              saveState(); draw(); return;
+            }
+          });
+        });
+      };
+
+      $("#btnAddStudent").addEventListener("click", () => {
+        const firstName = ($("#fn").value||"").trim();
+        const lastName = ($("#ln").value||"").trim();
+        if (!firstName || !lastName) return alert("First and last name required.");
+        const displayName = ($("#dn").value||"").trim();
+        const externalId = ($("#sid").value||"").trim();
+        const notes = ($("#snotes").value||"").trim();
+
+        state.students.push({
+          id: uid(), firstName, lastName, displayName, externalId, notes,
+          comments: [], createdAt: nowISO()
+        });
+        saveState();
+        $("#fn").value=""; $("#ln").value=""; $("#dn").value=""; $("#sid").value=""; $("#snotes").value="";
+        render();
+      });
+
+      $("#search").addEventListener("input", draw);
+      draw();
+    }
+
+    // ---------- Assignments ----------
+    function renderAssignments(main){
+      main.innerHTML = `
+        <h2>Assignments</h2>
+        <div class="split">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Create Assignment</h2>
+            <div class="field"><label>Title</label><input id="aTitle" placeholder="e.g., Week 2 Build Reflection" /></div>
+            <div class="two">
+              <div class="field"><label>Category</label><select id="aCat"></select></div>
+              <div class="field"><label>Points</label><input id="aPoints" type="number" min="0" value="100" /></div>
+            </div>
+            <div class="two">
+              <div class="field"><label>Due date (optional)</label><input id="aDue" type="date" /></div>
+              <div class="field"><label>Period</label><select id="aPeriod"></select></div>
+            </div>
+            <div class="field"><label>Description (optional)</label><textarea id="aDesc"></textarea></div>
+            <div class="right"><button class="btn primary" id="btnAddA">Add Assignment</button></div>
+          </div>
+
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Assignment List</h2>
+            <div class="field"><label>Filter period</label><select id="filterPeriod"></select></div>
+            <div id="aTable"></div>
+          </div>
+        </div>
+      `;
+
+      const aCat = $("#aCat");
+      for (const c of state.settings.categories){
+        const opt = document.createElement("option");
+        opt.value = c.id;
+        opt.textContent = `${c.name} (${c.weight}%)`;
+        aCat.appendChild(opt);
+      }
+      const aPeriod = $("#aPeriod");
+      const filterPeriod = $("#filterPeriod");
+      for (const p of state.settings.gradingPeriods){
+        for (const sel of [aPeriod, filterPeriod]){
+          const opt = document.createElement("option");
+          opt.value = p;
+          opt.textContent = p;
+          if (sel === aPeriod && p===state.settings.currentPeriod) opt.selected = true;
+          if (sel === filterPeriod && p===state.settings.currentPeriod) opt.selected = true;
+          sel.appendChild(opt);
+        }
+      }
+
+      function draw(){
+        const period = $("#filterPeriod").value;
+        const list = state.assignments
+          .filter(a=>a.period===period)
+          .sort((x,y)=>(y.createdAt||"").localeCompare(x.createdAt||""));
+
+        const rows = list.map(a=>{
+          const cat = state.settings.categories.find(c=>c.id===a.categoryId);
+          const due = a.dueDateISO ? new Date(a.dueDateISO).toLocaleDateString() : "—";
+          return `
+            <tr>
+              <td><b>${escapeHtml(a.title)}</b><div class="tiny muted">${escapeHtml(cat?.name||"")}</div></td>
+              <td class="mono">${escapeHtml(String(a.points))}</td>
+              <td>${escapeHtml(due)}</td>
+              <td class="right">
+                <button class="btn small" data-act="edit" data-id="${a.id}">Edit</button>
+                <button class="btn small" data-act="seed" data-id="${a.id}">Seed Gradebook</button>
+                <button class="btn small danger" data-act="del" data-id="${a.id}">Delete</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        $("#aTable").innerHTML = `
+          <table>
+            <thead><tr><th>Title</th><th>Points</th><th>Due</th><th></th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="4" class="muted">No assignments for ${escapeHtml(period)}.</td></tr>`}</tbody>
+          </table>
+          <div class="tiny muted" style="margin-top:8px">
+            “Seed Gradebook” creates default submission entries for all students (Missing until graded).
+          </div>
+        `;
+
+        $$("#aTable button").forEach(btn=>{
+          btn.addEventListener("click", () => {
+            const id = btn.dataset.id;
+            const act = btn.dataset.act;
+            const a = state.assignments.find(x=>x.id===id);
+            if (!a) return;
+
+            if (act==="del"){
+              if (!confirm("Delete assignment and all submissions?")) return;
+              state.assignments = state.assignments.filter(x=>x.id!==id);
+              state.submissions = state.submissions.filter(x=>x.assignmentId!==id);
+              saveState(); draw(); return;
+            }
+            if (act==="edit"){
+              const title = prompt("Title:", a.title);
+              if (title===null) return;
+              a.title = title.trim() || a.title;
+              const pts = prompt("Points:", String(a.points));
+              if (pts!==null) a.points = clamp(safeNum(pts, a.points), 0, 100000);
+              saveState(); draw(); return;
+            }
+            if (act==="seed"){
+              seedSubmissionsForAssignment(a.id);
+              saveState();
+              alert("Seeded submissions for all students.");
+              return;
+            }
+          });
+        });
+      }
+
+      $("#btnAddA").addEventListener("click", () => {
+        const title = ($("#aTitle").value||"").trim();
+        if (!title) return alert("Title required.");
+        const categoryId = $("#aCat").value;
+        const points = clamp(safeNum($("#aPoints").value, 100), 0, 100000);
+        const dueDate = $("#aDue").value; // yyyy-mm-dd
+        const dueDateISO = dueDate ? new Date(dueDate+"T23:59:59").toISOString() : "";
+        const period = $("#aPeriod").value;
+        const description = ($("#aDesc").value||"").trim();
+
+        const a = { id: uid(), title, categoryId, points, dueDateISO, period, description, createdAt: nowISO() };
+        state.assignments.push(a);
+        saveState();
+
+        $("#aTitle").value=""; $("#aDesc").value=""; $("#aDue").value="";
+        draw();
+      });
+
+      $("#filterPeriod").addEventListener("change", draw);
+      draw();
+    }
+
+    function seedSubmissionsForAssignment(assignmentId){
+      const assignment = state.assignments.find(a=>a.id===assignmentId);
+      if (!assignment) return;
+
+      for (const stu of state.students){
+        const existing = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===stu.id);
+        if (existing) continue;
+        state.submissions.push({
+          assignmentId, studentId: stu.id, score: null, status: "Missing",
+          comments: []
+        });
+      }
+    }
+
+    // ---------- Gradebook ----------
+    function renderGradebook(main){
+      const period = state.settings.currentPeriod;
+      const assignments = state.assignments.filter(a=>a.period===period);
+      main.innerHTML = `
+        <h2>Gradebook — ${escapeHtml(period)}</h2>
+        <div class="notice tiny">
+          Statuses: <span class="tag good">On time</span>
+          <span class="tag warn">Late</span>
+          <span class="tag bad">Missing</span>
+          <span class="tag neutral">Excused</span>
+        </div>
+        <div class="hr"></div>
+        <div class="field">
+          <label>Assignment</label>
+          <select id="gbAssignment"></select>
+        </div>
+        <div id="gbBody"></div>
+      `;
+
+      const sel = $("#gbAssignment");
+      for (const a of assignments){
+        const opt = document.createElement("option");
+        opt.value = a.id;
+        opt.textContent = `${a.title} (${a.points} pts)`;
+        sel.appendChild(opt);
+      }
+      if (!assignments.length){
+        $("#gbBody").innerHTML = `<div class="muted">No assignments in ${escapeHtml(period)} yet.</div>`;
+        return;
+      }
+
+      const draw = () => {
+        const assignmentId = sel.value;
+        const a = state.assignments.find(x=>x.id===assignmentId);
+        if (!a) return;
+        seedSubmissionsForAssignment(assignmentId);
+
+        const rows = state.students.map(stu => {
+          const sub = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===stu.id);
+          const name = stu.displayName || (stu.firstName+" "+stu.lastName);
+          const status = sub?.status || "Missing";
+          const tagClass = status==="On time" ? "good" : status==="Late" ? "warn" : status==="Missing" ? "bad" : "neutral";
+          const scoreVal = (sub?.score ?? "");
+          const ccount = (sub?.comments||[]).length;
+          return `
+            <tr>
+              <td><b>${escapeHtml(name)}</b><div class="tiny muted">${escapeHtml(stu.externalId||"")}</div></td>
+              <td style="width:120px">
+                <input data-k="score" data-stu="${stu.id}" type="number" min="0" max="${a.points}" value="${escapeHtml(String(scoreVal))}" placeholder="—" />
+                <div class="tiny muted">/ ${a.points}</div>
+              </td>
+              <td style="width:190px">
+                <select data-k="status" data-stu="${stu.id}">
+                  ${["On time","Late","Missing","Excused"].map(s=>`<option ${s===status?"selected":""}>${s}</option>`).join("")}
+                </select>
+              </td>
+              <td><span class="tag ${tagClass}">${escapeHtml(status)}</span></td>
+              <td class="right">
+                <button class="btn small" data-act="comment" data-stu="${stu.id}">Comment (${ccount})</button>
+                <button class="btn small" data-act="view" data-stu="${stu.id}">View</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+
+        $("#gbBody").innerHTML = `
+          <table>
+            <thead><tr><th>Student</th><th>Score</th><th>Status</th><th></th><th></th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="tiny muted" style="margin-top:10px">
+            Tip: You can leave score blank for Missing/Excused; report cards calculate based on policies.
+          </div>
+        `;
+
+        // wiring changes
+        $$("#gbBody input, #gbBody select").forEach(el=>{
+          el.addEventListener("change", () => {
+            const stuId = el.dataset.stu;
+            const key = el.dataset.k;
+            const sub = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===stuId);
+            if (!sub) return;
+            if (key==="score"){
+              const v = el.value;
+              sub.score = (v==="" ? null : clamp(safeNum(v, 0), 0, a.points));
+            } else if (key==="status"){
+              sub.status = el.value;
+              if (sub.status === "Excused") sub.score = null;
+            }
+            saveState();
+            draw();
+          });
+        });
+
+        $$("#gbBody button").forEach(btn=>{
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.act;
+            const stuId = btn.dataset.stu;
+            const stu = state.students.find(x=>x.id===stuId);
+            const sub = state.submissions.find(s => s.assignmentId===assignmentId && s.studentId===stuId);
+            if (!stu || !sub) return;
+
+            if (act==="comment"){
+              const text = prompt("Submission comment (visible to teacher/admin; student sees in portal):");
+              if (!text) return;
+              sub.comments = sub.comments || [];
+              sub.comments.push({id: uid(), at: nowISO(), by: session.displayName, text});
+              saveState();
+              draw();
+            }
+            if (act==="view"){
+              const lines = (sub.comments||[]).map(c=>`- ${fmtDT(c.at)} (${c.by}): ${c.text}`).join("\n");
+              alert(
+                `Student: ${stu.displayName || (stu.firstName+" "+stu.lastName)}\n`+
+                `Assignment: ${a.title}\n`+
+                `Score: ${sub.score ?? "—"} / ${a.points}\n`+
+                `Status: ${sub.status}\n\n`+
+                `Comments:\n${lines || "(none)"}`
+              );
+            }
+          });
+        });
+      };
+
+      sel.addEventListener("change", draw);
+      draw();
+    }
+
+    // ---------- Attendance ----------
+    function renderAttendance(main){
+      const period = state.settings.currentPeriod;
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth()+1).padStart(2,"0");
+      const dd = String(today.getDate()).padStart(2,"0");
+      const todayStr = `${yyyy}-${mm}-${dd}`;
+
+      main.innerHTML = `
+        <h2>Attendance — ${escapeHtml(period)}</h2>
+        <div class="two">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Take Attendance</h2>
+            <div class="two">
+              <div class="field"><label>Date</label><input id="attDate" type="date" value="${todayStr}" /></div>
+              <div class="field"><label>Period</label><select id="attPeriod"></select></div>
+            </div>
+            <div id="attBody"></div>
+            <div class="right" style="margin-top:10px">
+              <button class="btn good" id="btnSaveAtt">Save Attendance</button>
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Attendance Summary (Current Period)</h2>
+            <div id="attSummary" class="tiny"></div>
+          </div>
+        </div>
+      `;
+
+      const selP = $("#attPeriod");
+      for (const p of state.settings.gradingPeriods){
+        const opt = document.createElement("option");
+        opt.value = p; opt.textContent = p;
+        if (p===period) opt.selected = true;
+        selP.appendChild(opt);
+      }
+
+      const STATUSES = ["Present","Tardy","Absent","Excused"];
+
+      function draw(){
+        const date = $("#attDate").value; // yyyy-mm-dd
+        const p = $("#attPeriod").value;
+        const dateISO = new Date(date+"T12:00:00").toISOString();
+
+        const rows = state.students.map(stu=>{
+          const existing = state.attendance.find(a => a.studentId===stu.id && a.period===p && a.dateISO.slice(0,10)===dateISO.slice(0,10));
+          const status = existing?.status || "Present";
+          const note = existing?.note || "";
+          return `
+            <tr>
+              <td><b>${escapeHtml(stu.displayName || (stu.firstName+" "+stu.lastName))}</b></td>
+              <td style="width:160px">
+                <select data-stu="${stu.id}" data-k="status">
+                  ${STATUSES.map(s=>`<option ${s===status?"selected":""}>${s}</option>`).join("")}
+                </select>
+              </td>
+              <td><input data-stu="${stu.id}" data-k="note" value="${escapeHtml(note)}" placeholder="Note (optional)" /></td>
+            </tr>
+          `;
+        }).join("");
+
+        $("#attBody").innerHTML = `
+          <table>
+            <thead><tr><th>Student</th><th>Status</th><th>Note</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="3" class="muted">No students yet.</td></tr>`}</tbody>
+          </table>
+        `;
+      }
+
+      $("#btnSaveAtt").addEventListener("click", () => {
+        const date = $("#attDate").value;
+        const p = $("#attPeriod").value;
+        const dateISO = new Date(date+"T12:00:00").toISOString();
+
+        // remove existing entries for that day/period, then save current table values
+        state.attendance = state.attendance.filter(a => !(a.period===p && a.dateISO.slice(0,10)===dateISO.slice(0,10)));
+        $$("#attBody select, #attBody input").forEach(()=>{}); // ensure DOM exists
+
+        for (const stu of state.students){
+          const status = $(`#attBody select[data-stu="${stu.id}"][data-k="status"]`)?.value || "Present";
+          const note = $(`#attBody input[data-stu="${stu.id}"][data-k="note"]`)?.value || "";
+          state.attendance.push({
+            dateISO, period: p, studentId: stu.id, status, note,
+            by: session.displayName, at: nowISO()
+          });
+        }
+        saveState();
+        renderAttendanceSummary();
+        alert("Attendance saved.");
+      });
+
+      function renderAttendanceSummary(){
+        const p = state.settings.currentPeriod;
+        const byStu = new Map();
+        for (const s of state.students){
+          byStu.set(s.id, {Present:0,Tardy:0,Absent:0,Excused:0});
+        }
+        for (const a of state.attendance){
+          if (a.period !== p) continue;
+          const obj = byStu.get(a.studentId);
+          if (!obj) continue;
+          obj[a.status] = (obj[a.status]||0)+1;
+        }
+        const rows = state.students.map(s=>{
+          const obj = byStu.get(s.id) || {Present:0,Tardy:0,Absent:0,Excused:0};
+          return `
+            <tr>
+              <td><b>${escapeHtml(s.displayName || (s.firstName+" "+s.lastName))}</b></td>
+              <td class="mono">${obj.Present}</td>
+              <td class="mono">${obj.Tardy}</td>
+              <td class="mono">${obj.Absent}</td>
+              <td class="mono">${obj.Excused}</td>
+            </tr>
+          `;
+        }).join("");
+
+        $("#attSummary").innerHTML = `
+          <table>
+            <thead><tr><th>Student</th><th>Present</th><th>Tardy</th><th>Absent</th><th>Excused</th></tr></thead>
+            <tbody>${rows || `<tr><td colspan="5" class="muted">No data.</td></tr>`}</tbody>
+          </table>
+        `;
+      }
+
+      $("#attDate").addEventListener("change", draw);
+      $("#attPeriod").addEventListener("change", draw);
+
+      draw();
+      renderAttendanceSummary();
+    }
+
+    // ---------- Report Cards ----------
+    function renderReportCards(main){
+      const period = state.settings.currentPeriod;
+      main.innerHTML = `
+        <h2>Report Cards — ${escapeHtml(period)}</h2>
+        <div class="split">
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Create / Update Report Card</h2>
+            <div class="two">
+              <div class="field"><label>Period</label><select id="rcPeriod"></select></div>
+              <div class="field"><label>Student</label><select id="rcStudent"></select></div>
+            </div>
+            <div class="field"><label>Narrative comment</label><textarea id="rcComment" placeholder="Teacher narrative for the period"></textarea></div>
+            <div class="two">
+              <div class="field"><label>Work habits (optional)</label><input id="rcHabits" placeholder="e.g., Excellent / Satisfactory / Needs Improvement" /></div>
+              <div class="field"><label>Behavior (optional)</label><input id="rcBehavior" placeholder="e.g., Respectful / Redirects needed" /></div>
+            </div>
+            <div class="right">
+              <button class="btn primary" id="btnSaveRC">Save Report Card Notes</button>
+              <button class="btn good" id="btnPrintRC">Print Report Card</button>
+            </div>
+            <div class="tiny muted" style="margin-top:10px">
+              Printing uses your browser’s Print dialog (you can “Save as PDF”).
+            </div>
+          </div>
+
+          <div class="card" style="padding:12px; background:rgba(255,255,255,.04)">
+            <h2 style="margin:0 0 10px">Preview</h2>
+            <div id="rcPreview" class="tiny muted">Select a student to preview.</div>
+          </div>
+        </div>
+      `;
+
+      const rcPeriod = $("#rcPeriod");
+      for (const p of state.settings.gradingPeriods){
+        const opt = document.createElement("option");
+        opt.value = p; opt.textContent = p;
+        if (p===period) opt.selected = true;
+        rcPeriod.appendChild(opt);
+      }
+
+      const rcStudent = $("#rcStudent");
+      for (const s of state.students){
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.displayName || (s.firstName+" "+s.lastName);
+        rcStudent.appendChild(opt);
+      }
+
+      function computeStudentPeriodGrade(studentId, period){
+        const assignments = state.assignments.filter(a=>a.period===period);
+        const categories = state.settings.categories;
+
+        // category totals: earned/possible excluding Excused; Missing counts as 0 if unscored
+        const byCat = new Map();
+        for (const c of categories) byCat.set(c.id, {earned:0, possible:0, name:c.name, weight:c.weight});
+
+        for (const a of assignments){
+          const sub = state.submissions.find(s=>s.assignmentId===a.id && s.studentId===studentId);
+          const cat = byCat.get(a.categoryId);
+          if (!cat) continue;
+
+          if (!sub){
+            // treat as missing if not seeded
+            cat.possible += a.points;
+            // earned += 0
+            continue;
+          }
+
+          if (sub.status === "Excused") continue;
+          cat.possible += a.points;
+
+          let earned = 0;
+          if (sub.status === "Missing") earned = 0;
+          else earned = (sub.score==null ? 0 : clamp(safeNum(sub.score,0), 0, a.points));
+
+          // optional late penalty
+          if (state.settings.latePolicy.enabled && sub.status === "Late"){
+            earned = earned * (1 - (state.settings.latePolicy.percentPenalty/100));
+          }
+          cat.earned += earned;
+        }
+
+        // weighted average
+        const totalWeight = categories.reduce((sum,c)=>sum + (safeNum(c.weight,0)), 0) || 100;
+        let weighted = 0;
+        const parts = [];
+        for (const c of categories){
+          const cat = byCat.get(c.id);
+          const pct = (cat.possible>0) ? (cat.earned/cat.possible)*100 : null;
+          const w = safeNum(c.weight,0) / totalWeight;
+          if (pct != null) weighted += pct * w;
+          parts.push({name:c.name, pct});
+        }
+
+        const letter = letterFromPercent(weighted);
+        return { percent: weighted, letter, breakdown: parts, byCat };
+      }
+
+      function letterFromPercent(pct){
+        const scale = state.settings.letterScale.slice().sort((a,b)=>b.min-a.min);
+        for (const s of scale){
+          if (pct >= s.min) return s.letter;
+        }
+        return "—";
+      }
+
+      function getAttendanceSummary(studentId, period){
+        const rows = state.attendance.filter(a=>a.studentId===studentId && a.period===period);
+        const out = {Present:0,Tardy:0,Absent:0,Excused:0};
+        for (const r of rows) out[r.status] = (out[r.status]||0)+1;
+        return out;
+      }
+
+      function getOrCreateRC(period, studentId){
+        let rc = state.reportCards.find(r=>r.period===period && r.studentId===studentId);
+        if (!rc){
+          rc = { period, studentId, teacherComment:"", workHabits:"", behavior:"", createdAt: nowISO(), by: session.displayName };
+          state.reportCards.push(rc);
+        }
+        return rc;
+      }
+
+      function syncForm(){
+        const p = rcPeriod.value;
+        const sid = rcStudent.value;
+        if (!sid) return;
+
+        const rc = getOrCreateRC(p, sid);
+        $("#rcComment").value = rc.teacherComment || "";
+        $("#rcHabits").value = rc.workHabits || "";
+        $("#rcBehavior").value = rc.behavior || "";
+        renderPreview();
+      }
+
+      function renderPreview(){
+        const p = rcPeriod.value;
+        const sid = rcStudent.value;
+        const stu = state.students.find(s=>s.id===sid);
+        if (!stu) return;
+
+        const grade = computeStudentPeriodGrade(sid, p);
+        const att = getAttendanceSummary(sid, p);
+        const rc = getOrCreateRC(p, sid);
+
+        const breakdown = grade.breakdown.map(b=>{
+          const val = (b.pct==null) ? "—" : `${b.pct.toFixed(1)}%`;
+          return `<div class="tiny"><b>${escapeHtml(b.name)}:</b> <span class="mono">${escapeHtml(val)}</span></div>`;
+        }).join("");
+
+        $("#rcPreview").innerHTML = `
+          <div class="notice">
+            <div><b>Student:</b> ${escapeHtml(stu.displayName || (stu.firstName+" "+stu.lastName))}</div>
+            <div><b>Period:</b> ${escapeHtml(p)}</div>
+            <div><b>Overall:</b> <span class="mono">${grade.percent.toFixed(1)}%</span> (${escapeHtml(grade.letter)})</div>
+          </div>
+          <div class="hr"></div>
+          <div><b class="tiny">Category breakdown</b></div>
+          ${breakdown}
+          <div class="hr"></div>
+          <div><b class="tiny">Attendance</b></div>
+          <div class="tiny">Present: <span class="mono">${att.Present}</span> · Tardy: <span class="mono">${att.Tardy}</span> · Absent: <span class="mono">${att.Absent}</span> · Excused: <span class="mono">${att.Excused}</span></div>
+          <div class="hr"></div>
+          <div><b class="tiny">Narrative</b></div>
+          <div class="tiny muted">${escapeHtml(rc.teacherComment || "—")}</div>
+        `;
+      }
+
+      $("#btnSaveRC").addEventListener("click", () => {
+        const p = rcPeriod.value;
+        const sid = rcStudent.value;
+        const rc = getOrCreateRC(p, sid);
+        rc కాగా
